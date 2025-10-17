@@ -3,6 +3,7 @@ import { getConfigUser } from 'src/config';
 import { getUser } from 'src/lib/db/queries/users';
 import { feeds, users } from 'src/lib/db/schema';
 import { addFeed, getFeeds } from 'src/lib/db/queries/feeds';
+import { createFeedFollow } from 'src/lib/db/queries/feed_follows';
 
 type RSSFeed = {
   channel: {
@@ -46,6 +47,7 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]) {
 
   const [name, url] = args;
   const feed = await addFeed(name, url, user.id);
+  await createFeedFollow(feed.userId, feed.url);
   printFeed(feed, user);
 }
 

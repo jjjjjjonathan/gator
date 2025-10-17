@@ -15,6 +15,13 @@
       "when": 1760720847351,
       "tag": "0001_yielding_goblin_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1760724068482,
+      "tag": "0002_powerful_umar",
+      "breakpoints": true
     }
   ]
 }
