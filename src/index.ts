@@ -3,7 +3,7 @@ import {
   registerCommand,
   runCommand,
 } from './commands/commands';
-import { handlerFetchFeed } from './commands/rss';
+import { handlerAddFeed, handlerFetchFeed } from './commands/rss';
 import {
   handlerList,
   handlerLogin,
@@ -28,6 +28,7 @@ async function main() {
   registerCommand(commandsRegistry, 'reset', handlerReset);
   registerCommand(commandsRegistry, 'users', handlerList);
   registerCommand(commandsRegistry, 'agg', handlerFetchFeed);
+  registerCommand(commandsRegistry, 'addfeed', handlerAddFeed);
 
   try {
     await runCommand(commandsRegistry, cmdName, ...cmdArgs);
