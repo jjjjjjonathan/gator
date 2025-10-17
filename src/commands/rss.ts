@@ -1,8 +1,8 @@
 import { XMLParser } from 'fast-xml-parser';
 import { getConfigUser } from 'src/config';
-import { db } from 'src/lib/db';
 import { getUser } from 'src/lib/db/queries/users';
 import { feeds, users } from 'src/lib/db/schema';
+import { addFeed, getFeeds } from 'src/lib/db/queries/feeds';
 
 type RSSFeed = {
   channel: {
@@ -28,8 +28,34 @@ export async function handlerFetchFeed(cmdName: string, ..._args: string[]) {
 }
 
 export async function handlerAddFeed(cmdName: string, ...args: string[]) {
-  console.log(args);
-  await addFeed(cmdName, ...args);
+  if (args.length < 2) {
+    throw new Error(`usage: ${cmdName} <name>, <url>`);
+  }
+
+  const username = getConfigUser();
+
+  if (!username) {
+    throw new Error('No user is logged in');
+  }
+
+  const user = await getUser(username);
+
+  if (!user.id) {
+    throw new Error('User does not exist');
+  }
+
+  const [name, url] = args;
+  const feed = await addFeed(name, url, user.id);
+  printFeed(feed, user);
+}
+
+export async function handlerGetFeeds(_cmdName: string, ..._args: string[]) {
+  const feeds = await getFeeds();
+  for (const feed of feeds) {
+    console.log(feed.name);
+    console.log(feed.url);
+    console.log(feed.username);
+  }
 }
 
 async function fetchFeed(feedURL: string): Promise<RSSItem[]> {
@@ -43,8 +69,6 @@ async function fetchFeed(feedURL: string): Promise<RSSItem[]> {
 
   const xmlParser = new XMLParser();
   const xmlFeed: { rss: RSSFeed } = xmlParser.parse(data);
-
-  console.log(xmlFeed);
 
   if (xmlFeed.rss.channel === undefined) {
     throw new Error('Not an XML feed');
@@ -80,32 +104,6 @@ async function fetchFeed(feedURL: string): Promise<RSSItem[]> {
   }
 
   return feed.channel.item;
-}
-
-export async function addFeed(cmdName: string, ...args: string[]) {
-  if (args.length < 2) {
-    throw new Error(`usage: ${cmdName} <name>, <url>`);
-  }
-
-  const username = getConfigUser();
-
-  if (!username) {
-    throw new Error('No user is logged in');
-  }
-
-  const user = await getUser(username);
-
-  if (!user.id) {
-    throw new Error('User does not exist');
-  }
-
-  const [name, url] = args;
-
-  const [newFeed] = await db
-    .insert(feeds)
-    .values({ name, url, userId: user.id })
-    .returning();
-  printFeed(newFeed, user);
 }
 
 export type Feed = typeof feeds.$inferSelect; // feeds is the table object in schema.ts
