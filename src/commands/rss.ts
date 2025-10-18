@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
-import { getConfigUser } from 'src/config';
-import { getUser } from 'src/lib/db/queries/users';
+// import { getConfigUser } from 'src/config';
+// import { getUser } from 'src/lib/db/queries/users';
 import { feeds, users } from 'src/lib/db/schema';
 import { addFeed, getFeeds } from 'src/lib/db/queries/feeds';
 import { createFeedFollow } from 'src/lib/db/queries/feed_follows';
@@ -21,28 +21,20 @@ type RSSItem = {
   pubDate: string;
 };
 
-export async function handlerFetchFeed(cmdName: string, ..._args: string[]) {
+export async function handlerFetchFeed(_cmdName: string, ..._args: string[]) {
   const feedURL = 'https://www.wagslane.dev/index.xml';
   const data = await fetchFeed(feedURL);
 
   console.log(data);
 }
 
-export async function handlerAddFeed(cmdName: string, ...args: string[]) {
+export async function handlerAddFeed(
+  cmdName: string,
+  user: User,
+  ...args: string[]
+) {
   if (args.length < 2) {
     throw new Error(`usage: ${cmdName} <name>, <url>`);
-  }
-
-  const username = getConfigUser();
-
-  if (!username) {
-    throw new Error('No user is logged in');
-  }
-
-  const user = await getUser(username);
-
-  if (!user.id) {
-    throw new Error('User does not exist');
   }
 
   const [name, url] = args;
