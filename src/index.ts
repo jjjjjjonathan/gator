@@ -3,7 +3,11 @@ import {
   registerCommand,
   runCommand,
 } from './commands/commands';
-import { handlerFollow, handlerFollowing } from './commands/feed_follows';
+import {
+  handlerFollow,
+  handlerFollowing,
+  handlerUnfollow,
+} from './commands/feed_follows';
 import {
   handlerAddFeed,
   handlerFetchFeed,
@@ -49,6 +53,11 @@ async function main() {
     commandsRegistry,
     'following',
     middlewareLoggedIn(handlerFollowing)
+  );
+  registerCommand(
+    commandsRegistry,
+    'unfollow',
+    middlewareLoggedIn(handlerUnfollow)
   );
 
   try {
